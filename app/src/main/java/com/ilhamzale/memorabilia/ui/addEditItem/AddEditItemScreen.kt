@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -23,12 +24,17 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -38,6 +44,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,32 +55,48 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ilhamzale.memorabilia.ui.components.Categories
-import com.ilhamzale.memorabilia.ui.components.Category
 import com.ilhamzale.memorabilia.ui.components.CategoryFilterChip
-import com.ilhamzale.memorabilia.ui.theme.MemorabiliaTheme
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddEditItemScreen(onBack: () -> Unit) {
-    // State management variables
-    var name by remember { mutableStateOf("") }
-    var price by remember { mutableStateOf("") }
-    var showDatePicker by remember { mutableStateOf(false) }
-    var selectedDate by remember { mutableStateOf("Pilih Tanggal") }
-    var selectedCategory by remember { mutableStateOf<Category?>(null) }
+fun AddEditItemScreen(
+    onBack: () -> Unit,
+    onSaveSuccess: () -> Unit = {},
+    itemId: String? = null,
+    viewModel: AddEditItemViewModel = koinViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    val kondisiOptions = listOf("Baik", "Rusak Ringan", "Rusak Berat", "Tidak Berfungsi")
+    var expandedKondisi by remember { mutableStateOf(false) }
 
-    if (showDatePicker) {
+    // Load item if editing
+    LaunchedEffect(itemId) {
+        if (itemId != null) {
+            viewModel.loadItem(itemId)
+        }
+    }
+
+    // Handle save success
+    LaunchedEffect(uiState.isSaveSuccess) {
+        if (uiState.isSaveSuccess) {
+            onSaveSuccess()
+            viewModel.resetSaveState()
+            onBack()
+        }
+    }
+
+    if (uiState.showDatePicker) {
         val datePickerState = rememberDatePickerState()
         DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
+            onDismissRequest = { viewModel.hideDatePicker() },
             confirmButton = {
                 TextButton(onClick = {
-                    showDatePicker = false
-                    // Format date here
-                    selectedDate = "01/01/2026"
+                    datePickerState.selectedDateMillis?.let { 
+                        viewModel.onTanggalBeliSelect(it) 
+                    }
                 }) { Text("OK") }
             }
         ) {
@@ -86,7 +110,7 @@ fun AddEditItemScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = {
                     Text(
-                        "Tambah Barang",
+                        uiState.screenTitle,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -116,6 +140,16 @@ fun AddEditItemScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Spacer(modifier = Modifier.height(8.dp))
+
+            // Error message
+            if (uiState.errorMessage != null) {
+                Text(
+                    text = uiState.errorMessage!!,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
             
             // Photo Section
             Box(
@@ -143,8 +177,8 @@ fun AddEditItemScreen(onBack: () -> Unit) {
             }
 
             OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
+                value = uiState.namaBarang,
+                onValueChange = { viewModel.onNamaBarangChange(it) },
                 label = { Text("Nama Barang") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
@@ -154,7 +188,8 @@ fun AddEditItemScreen(onBack: () -> Unit) {
                     focusedContainerColor = MaterialTheme.colorScheme.surface,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface
                 ),
-                singleLine = true
+                singleLine = true,
+                enabled = !uiState.isLoading
             )
 
             // Category Selection
@@ -171,9 +206,9 @@ fun AddEditItemScreen(onBack: () -> Unit) {
                     items(Categories.all) { category ->
                         CategoryFilterChip(
                             category = category,
-                            isSelected = selectedCategory == category,
+                            isSelected = uiState.selectedCategory == category,
                             onSelect = { isSelected ->
-                                selectedCategory = if (isSelected) category else null
+                                viewModel.onCategorySelect(if (isSelected) category else null)
                             }
                         )
                     }
@@ -181,8 +216,8 @@ fun AddEditItemScreen(onBack: () -> Unit) {
             }
 
             OutlinedTextField(
-                value = price,
-                onValueChange = { price = it },
+                value = uiState.hargaBeli,
+                onValueChange = { viewModel.onHargaBeliChange(it) },
                 label = { Text("Harga Beli") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth(),
@@ -193,16 +228,17 @@ fun AddEditItemScreen(onBack: () -> Unit) {
                     focusedContainerColor = MaterialTheme.colorScheme.surface,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface
                 ),
-                singleLine = true
+                singleLine = true,
+                enabled = !uiState.isLoading
             )
 
             OutlinedTextField(
-                value = selectedDate,
+                value = uiState.tanggalBeliFormatted,
                 onValueChange = {},
                 label = { Text("Tanggal Beli") },
                 readOnly = true,
                 trailingIcon = {
-                    IconButton(onClick = { showDatePicker = true }) {
+                    IconButton(onClick = { viewModel.showDatePicker() }) {
                         Icon(
                             Icons.Default.DateRange,
                             null,
@@ -217,51 +253,119 @@ fun AddEditItemScreen(onBack: () -> Unit) {
                     unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                     focusedContainerColor = MaterialTheme.colorScheme.surface,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface
-                )
+                ),
+                enabled = !uiState.isLoading
             )
 
-            // Condition, Location, etc...
+            // Lokasi Simpan
+            OutlinedTextField(
+                value = uiState.lokasiSimpan,
+                onValueChange = { viewModel.onLokasiSimpanChange(it) },
+                label = { Text("Lokasi Simpan") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                ),
+                singleLine = true,
+                enabled = !uiState.isLoading
+            )
+
+            // Kondisi Barang
+            ExposedDropdownMenuBox(
+                expanded = expandedKondisi,
+                onExpandedChange = { expandedKondisi = !expandedKondisi },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                OutlinedTextField(
+                    value = uiState.kondisi,
+                    onValueChange = {},
+                    label = { Text("Kondisi Barang") },
+                    readOnly = true,
+                    trailingIcon = {
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedKondisi)
+                    },
+                    modifier = Modifier
+                        .menuAnchor(MenuAnchorType.PrimaryNotEditable, true)
+                        .fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    enabled = !uiState.isLoading
+                )
+                
+                ExposedDropdownMenu(
+                    expanded = expandedKondisi,
+                    onDismissRequest = { expandedKondisi = false }
+                ) {
+                    kondisiOptions.forEach { kondisi ->
+                        DropdownMenuItem(
+                            text = { Text(kondisi) },
+                            onClick = {
+                                viewModel.onKondisiChange(kondisi)
+                                expandedKondisi = false
+                            }
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedTextField(
+                value = uiState.deskripsi,
+                onValueChange = { viewModel.onDeskripsiChange(it) },
+                label = { Text("Catatan (Opsional)") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                ),
+                minLines = 3,
+                maxLines = 5,
+                enabled = !uiState.isLoading
+            )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             Button(
-                onClick = { /* Save to Firestore */ },
+                onClick = { viewModel.saveItem() },
+                enabled = uiState.isFormValid && !uiState.isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             ) {
-                Text(
-                    "Simpan Barang",
-                    style = MaterialTheme.typography.labelLarge
-                )
+                if (uiState.isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(
+                        "Simpan Barang",
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
             }
             
             Spacer(modifier = Modifier.height(16.dp))
         }
-    }
-}
-
-@Preview(showBackground = true, name = "Light Mode")
-@Composable
-fun PreviewAddEditItemScreen() {
-    MemorabiliaTheme(darkTheme = false) {
-        AddEditItemScreen(
-            onBack = {}
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "Dark Mode")
-@Composable
-fun PreviewAddEditItemScreenDark() {
-    MemorabiliaTheme(darkTheme = true) {
-        AddEditItemScreen(
-            onBack = {}
-        )
     }
 }

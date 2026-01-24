@@ -56,4 +56,16 @@ dependencies {
 
     implementation("androidx.compose.material:material-icons-extended:1.6.0") // Untuk icon lengkap
     implementation("io.coil-kt:coil-compose:2.6.0")
+
+    // Navigation Compose
+    implementation("androidx.navigation:navigation-compose:2.7.7")
+    
+    // DataStore Preferences
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    // dependency injection with koin
+    implementation("io.insert-koin:koin-android:4.1.0")
+    implementation("io.insert-koin:koin-compose:4.1.0")
+    implementation("io.insert-koin:koin-compose-viewmodel:4.1.0")
+    implementation("io.insert-koin:koin-compose-viewmodel-navigation:4.1.0")
 }

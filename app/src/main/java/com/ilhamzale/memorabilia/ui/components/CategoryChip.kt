@@ -7,15 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Checkroom
-import androidx.compose.material.icons.filled.Chair
-import androidx.compose.material.icons.filled.Devices
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,45 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.ilhamzale.memorabilia.ui.theme.CategoryColors
+import com.ilhamzale.memorabilia.common.model.Category
 import com.ilhamzale.memorabilia.ui.theme.MemorabiliaTheme
-
-/**
- * Category data class containing all category information
- */
-data class Category(
-    val id: String,
-    val name: String,
-    val icon: ImageVector,
-    val color: Color
-)
-
-/**
- * Predefined categories with their respective icons and colors
- */
-object Categories {
-    val Elektronik = Category("cat_1", "Elektronik", Icons.Default.Devices, CategoryColors.Elektronik)
-    val Pakaian = Category("cat_2", "Pakaian", Icons.Default.Checkroom, CategoryColors.Pakaian)
-    val Furniture = Category("cat_3", "Furniture", Icons.Default.Chair, CategoryColors.Furniture)
-    val Kendaraan = Category("cat_4", "Kendaraan", Icons.Default.DirectionsCar, CategoryColors.Kendaraan)
-    val Buku = Category("cat_5", "Buku", Icons.Default.MenuBook, CategoryColors.Buku)
-    val Koleksi = Category("cat_6", "Koleksi", Icons.Outlined.Collections, CategoryColors.Koleksi)
-    val Olahraga = Category("cat_7", "Olahraga", Icons.Default.FitnessCenter, CategoryColors.Olahraga)
-    val Lainnya = Category("cat_8", "Lainnya", Icons.Default.Category, CategoryColors.Lainnya)
-
-    val all = listOf(Elektronik, Pakaian, Furniture, Kendaraan, Buku, Koleksi, Olahraga, Lainnya)
-    
-    fun getByName(name: String): Category {
-        return all.find { it.name.equals(name, ignoreCase = true) } ?: Lainnya
-    }
-    
-    fun getById(id: String): Category {
-        return all.find { it.id == id } ?: Lainnya
-    }
-}
 
 /**
  * Modern capsule-shaped category chip component
