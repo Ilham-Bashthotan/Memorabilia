@@ -8,10 +8,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="com.ilhamzale.memorabilia" />
+                  <option name="mobileSdkAppId" value="1:602827514761:android:4702fb13cb74143af0b758" />
+                  <option name="projectId" value="memorabilia-app" />
+                  <option name="projectNumber" value="602827514761" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />

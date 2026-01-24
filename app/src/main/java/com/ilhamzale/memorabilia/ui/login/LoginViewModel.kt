@@ -45,10 +45,32 @@ class LoginViewModel(
                 if (result.isSuccess) {
                     _uiState.update { it.copy(isLoading = false, isLoginSuccess = true) }
                 } else {
+                    val errorMsg = result.exceptionOrNull()?.message?.lowercase() ?: ""
+                    val errorMessage = when {
+                        errorMsg.contains("credential") || 
+                        errorMsg.contains("password") ||
+                        errorMsg.contains("invalid") ||
+                        errorMsg.contains("wrong") -> 
+                            "Email atau password salah"
+                        errorMsg.contains("network") || 
+                        errorMsg.contains("internet") ||
+                        errorMsg.contains("connection") -> 
+                            "Koneksi internet bermasalah"
+                        errorMsg.contains("user not found") ||
+                        errorMsg.contains("no user") ||
+                        errorMsg.contains("user-not-found") -> 
+                            "Email tidak terdaftar"
+                        errorMsg.contains("disabled") -> 
+                            "Akun telah dinonaktifkan"
+                        errorMsg.contains("too-many-requests") ||
+                        errorMsg.contains("too many") -> 
+                            "Terlalu banyak percobaan, coba lagi nanti"
+                        else -> "Login gagal, silakan coba lagi"
+                    }
                     _uiState.update { 
                         it.copy(
                             isLoading = false, 
-                            errorMessage = result.exceptionOrNull()?.message ?: "Login gagal"
+                            errorMessage = errorMessage
                         ) 
                     }
                 }
@@ -56,7 +78,7 @@ class LoginViewModel(
                 _uiState.update { 
                     it.copy(
                         isLoading = false, 
-                        errorMessage = e.message ?: "Terjadi kesalahan"
+                        errorMessage = "Terjadi kesalahan: ${e.message}"
                     ) 
                 }
             }

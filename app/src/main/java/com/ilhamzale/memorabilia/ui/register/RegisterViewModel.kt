@@ -74,10 +74,21 @@ class RegisterViewModel(
                 if (result.isSuccess) {
                     _uiState.update { it.copy(isLoading = false, isRegisterSuccess = true) }
                 } else {
+                    val errorMessage = when {
+                        result.exceptionOrNull()?.message?.contains("email already in use") == true -> 
+                            "Email sudah terdaftar"
+                        result.exceptionOrNull()?.message?.contains("weak-password") == true -> 
+                            "Password terlalu lemah (minimal 6 karakter)"
+                        result.exceptionOrNull()?.message?.contains("invalid-email") == true -> 
+                            "Format email tidak valid"
+                        result.exceptionOrNull()?.message?.contains("network") == true -> 
+                            "Koneksi internet bermasalah"
+                        else -> result.exceptionOrNull()?.message ?: "Registrasi gagal"
+                    }
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = result.exceptionOrNull()?.message ?: "Registrasi gagal"
+                            errorMessage = errorMessage
                         )
                     }
                 }
@@ -85,7 +96,7 @@ class RegisterViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = e.message ?: "Terjadi kesalahan"
+                        errorMessage = "Terjadi kesalahan: ${e.message}"
                     )
                 }
             }

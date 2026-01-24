@@ -1,6 +1,10 @@
 package com.ilhamzale.memorabilia.data.repository
 
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.UserProfileChangeRequest
+import com.google.firebase.firestore.FirebaseFirestore
 import com.ilhamzale.memorabilia.common.model.User
+import kotlinx.coroutines.tasks.await
 
 interface AuthRepository {
     suspend fun login(email: String, password: String): Result<User>
@@ -10,64 +14,115 @@ interface AuthRepository {
     suspend fun getCurrentUser(): User?
 }
 
-class AuthRepositoryImpl : AuthRepository {
-    
-    // Dummy credentials
-    companion object {
-        private const val DUMMY_EMAIL = "user@gmail.com"
-        private const val DUMMY_PASSWORD = "user123"
-    }
-    
-    // Simulate login state with default logged-in user
-    private var currentUser: User? = User(
-        uid = "user_001",
-        email = DUMMY_EMAIL,
-        displayName = "Ilham Zale"
-    )
+class AuthRepositoryImpl(
+    private val firebaseAuth: FirebaseAuth,
+    private val firestore: FirebaseFirestore
+) : AuthRepository {
     
     override suspend fun login(email: String, password: String): Result<User> {
-        return if (email == DUMMY_EMAIL && password == DUMMY_PASSWORD) {
-            val user = User(
-                uid = "user_001",
-                email = email,
-                displayName = "Ilham Zale"
-            )
-            currentUser = user
-            Result.success(user)
-        } else {
-            Result.failure(Exception("Email atau password salah"))
+        return try {
+            val result = firebaseAuth.signInWithEmailAndPassword(email, password).await()
+            val firebaseUser = result.user
+            
+            if (firebaseUser != null) {
+                val user = User(
+                    uid = firebaseUser.uid,
+                    email = firebaseUser.email.orEmpty(),
+                    displayName = firebaseUser.displayName.orEmpty(),
+                    photoUrl = firebaseUser.photoUrl?.toString()
+                )
+                Result.success(user)
+            } else {
+                Result.failure(Exception("Login gagal"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
     
     override suspend fun register(name: String, email: String, password: String): Result<User> {
-        // Simulate registration
-        return if (email.isNotBlank() && password.length >= 6) {
-            val user = User(
-                uid = "user_${System.currentTimeMillis()}",
-                email = email,
-                displayName = name
-            )
-            currentUser = user
-            Result.success(user)
-        } else {
-            Result.failure(Exception("Password minimal 6 karakter"))
+        return try {
+            // Create Firebase Auth user
+            val result = firebaseAuth.createUserWithEmailAndPassword(email, password).await()
+            val firebaseUser = result.user
+            
+            if (firebaseUser != null) {
+                // Update display name
+                val profileUpdate = UserProfileChangeRequest.Builder()
+                    .setDisplayName(name)
+                    .build()
+                firebaseUser.updateProfile(profileUpdate).await()
+                
+                // Create user document in Firestore
+                val user = User(
+                    uid = firebaseUser.uid,
+                    email = email,
+                    displayName = name
+                )
+                
+                firestore.collection("users")
+                    .document(firebaseUser.uid)
+                    .set(user)
+                    .await()
+                
+                Result.success(user)
+            } else {
+                Result.failure(Exception("Registrasi gagal"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
     
     override suspend fun logout() {
-        currentUser = null
+        try {
+            firebaseAuth.signOut()
+        } catch (e: Exception) {
+            throw e
+        }
     }
     
     override suspend fun isLoggedIn(): Boolean {
-        return currentUser != null
+        val firebaseUser = firebaseAuth.currentUser ?: return false
+        
+        return try {
+            // Reload user data from Firebase server to check if account still exists
+            firebaseUser.reload().await()
+            
+            // After reload, check if user is still valid
+            firebaseAuth.currentUser != null
+        } catch (e: Exception) {
+            // If reload fails (user deleted, disabled, or token revoked), sign out locally
+            firebaseAuth.signOut()
+            false
+        }
     }
     
     override suspend fun getCurrentUser(): User? {
-        return currentUser
-    }
-    
-    // Method untuk update user dari UserRepository
-    fun updateCurrentUser(user: User) {
-        currentUser = user
+        return try {
+            val firebaseUser = firebaseAuth.currentUser
+            
+            if (firebaseUser != null) {
+                // Try to get user data from Firestore first
+                val userDoc = firestore.collection("users")
+                    .document(firebaseUser.uid)
+                    .get()
+                    .await()
+                
+                val user = userDoc.toObject(User::class.java)
+                
+                // If not in Firestore, create from Firebase Auth
+                user ?: User(
+                    uid = firebaseUser.uid,
+                    email = firebaseUser.email.orEmpty(),
+                    displayName = firebaseUser.displayName.orEmpty(),
+                    photoUrl = firebaseUser.photoUrl?.toString()
+                )
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            null
+        }
     }
 }
