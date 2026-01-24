@@ -18,15 +18,19 @@ class AuthRepositoryImpl : AuthRepository {
         private const val DUMMY_PASSWORD = "user123"
     }
     
-    // Simulate login state
-    private var currentUser: User? = null
+    // Simulate login state with default logged-in user
+    private var currentUser: User? = User(
+        uid = "user_001",
+        email = DUMMY_EMAIL,
+        displayName = "Ilham Zale"
+    )
     
     override suspend fun login(email: String, password: String): Result<User> {
         return if (email == DUMMY_EMAIL && password == DUMMY_PASSWORD) {
             val user = User(
                 uid = "user_001",
                 email = email,
-                displayName = "User Demo"
+                displayName = "Ilham Zale"
             )
             currentUser = user
             Result.success(user)
@@ -60,5 +64,10 @@ class AuthRepositoryImpl : AuthRepository {
     
     override suspend fun getCurrentUser(): User? {
         return currentUser
+    }
+    
+    // Method untuk update user dari UserRepository
+    fun updateCurrentUser(user: User) {
+        currentUser = user
     }
 }

@@ -13,5 +13,5 @@ val repositoryModule = module {
     single { ThemePreferences(get()) }
     single<AuthRepository> { AuthRepositoryImpl() }
     single<InventoryRepository> { InventoryRepositoryImpl() }
-    single<UserRepository> { UserRepositoryImpl() }
+    single<UserRepository> { UserRepositoryImpl(get()) }
 }

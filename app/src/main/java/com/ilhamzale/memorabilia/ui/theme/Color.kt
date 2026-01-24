@@ -83,6 +83,6 @@ object CategoryColors {
     val Buku = Color(0xFF9C27B0)               // Purple
     val Koleksi = Color(0xFF00BCD4)            // Cyan
     val Olahraga = Color(0xFFFF5722)           // Deep Orange
-    val Aksesoris = Color(0xFFE91E63) // Contoh: Pink/Magenta
+    val Aksesoris = Color(0xFFE91E63)          //  Pink/Magenta
     val Lainnya = Color(0xFF607D8B)            // Blue Grey
 }

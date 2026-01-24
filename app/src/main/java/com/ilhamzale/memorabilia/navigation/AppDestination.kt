@@ -53,6 +53,11 @@ sealed class AppDestination(
         unselectedIcon = Icons.Outlined.Person
     )
     
+    data object EditProfile : AppDestination(
+        route = "edit_profile",
+        title = "Edit Profil"
+    )
+    
     data object AddEditItem : AppDestination(
         route = "add_edit_item/{itemId}",
         title = "Tambah/Edit Barang"

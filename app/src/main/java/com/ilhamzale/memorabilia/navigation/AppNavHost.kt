@@ -21,6 +21,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.ilhamzale.memorabilia.ui.addEditItem.AddEditItemScreen
+import com.ilhamzale.memorabilia.ui.editProfile.EditProfileScreen
 import com.ilhamzale.memorabilia.ui.home.HomeScreen
 import com.ilhamzale.memorabilia.ui.itemDetail.ItemDetailScreen
 import com.ilhamzale.memorabilia.ui.items.ItemsScreen
@@ -45,7 +46,8 @@ fun AppNavHost(
         AppDestination.Login.route,
         AppDestination.Register.route,
         AppDestination.AddEditItem.route,
-        AppDestination.ItemDetail.route
+        AppDestination.ItemDetail.route,
+        AppDestination.EditProfile.route
     )
     
     val showBottomBar = currentRoute != null && 
@@ -168,7 +170,16 @@ fun AppNavHost(
                         navController.navigate(AppDestination.Login.route) {
                             popUpTo(0) { inclusive = true }
                         }
+                    },
+                    onEditProfile = {
+                        navController.navigate(AppDestination.EditProfile.route)
                     }
+                )
+            }
+            
+            composable(AppDestination.EditProfile.route) {
+                EditProfileScreen(
+                    onBackClick = { navController.popBackStack() }
                 )
             }
             

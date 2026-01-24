@@ -49,6 +49,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun ProfileScreen(
     onLogout: () -> Unit = {},
+    onEditProfile: () -> Unit = {},
     viewModel: ProfileViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -155,6 +156,7 @@ fun ProfileScreen(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             },
+                            modifier = Modifier.clickable { onEditProfile() },
                             colors = ListItemDefaults.colors(
                                 containerColor = MaterialTheme.colorScheme.surface
                             )

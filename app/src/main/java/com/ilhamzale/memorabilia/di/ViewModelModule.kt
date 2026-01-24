@@ -1,6 +1,7 @@
 package com.ilhamzale.memorabilia.di
 
 import com.ilhamzale.memorabilia.ui.addEditItem.AddEditItemViewModel
+import com.ilhamzale.memorabilia.ui.editProfile.EditProfileViewModel
 import com.ilhamzale.memorabilia.ui.home.HomeViewModel
 import com.ilhamzale.memorabilia.ui.itemDetail.ItemDetailViewModel
 import com.ilhamzale.memorabilia.ui.items.ItemsViewModel
@@ -20,4 +21,5 @@ val viewModelModule = module {
     viewModel { ProfileViewModel(get(), get(), get()) }
     viewModel { AddEditItemViewModel(get()) }
     viewModel { ItemDetailViewModel(get()) }
+    viewModel { EditProfileViewModel(get(), get()) }
 }
