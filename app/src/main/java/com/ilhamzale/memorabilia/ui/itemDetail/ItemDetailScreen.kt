@@ -63,6 +63,7 @@ import java.util.Locale
 fun ItemDetailScreen(
     onBack: () -> Unit,
     onEdit: (String) -> Unit = {},
+    onDeleteSuccess: () -> Unit = {},
     itemId: String = "",
     viewModel: ItemDetailViewModel = koinViewModel()
 ) {
@@ -77,7 +78,7 @@ fun ItemDetailScreen(
     LaunchedEffect(uiState.isDeleteSuccess) {
         if (uiState.isDeleteSuccess) {
             viewModel.resetDeleteState()
-            onBack()
+            onDeleteSuccess()
         }
     }
 

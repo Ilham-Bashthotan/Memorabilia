@@ -64,10 +64,18 @@ class ItemDetailViewModel(
             _uiState.update { it.copy(isLoading = true, showDeleteDialog = false) }
 
             try {
-                // TODO: Implement deleteItem in repository
-                // inventoryRepository.deleteItem(currentItem.id)
+                val result = inventoryRepository.deleteItem(currentItem.id)
                 
-                _uiState.update { it.copy(isLoading = false, isDeleteSuccess = true) }
+                if (result.isSuccess) {
+                    _uiState.update { it.copy(isLoading = false, isDeleteSuccess = true) }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = result.exceptionOrNull()?.message ?: "Gagal menghapus data"
+                        )
+                    }
+                }
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(

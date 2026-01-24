@@ -1,7 +1,9 @@
 package com.ilhamzale.memorabilia.ui.items
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ilhamzale.memorabilia.data.repository.AuthRepository
 import com.ilhamzale.memorabilia.data.repository.InventoryRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -10,7 +12,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ItemsViewModel(
-    private val inventoryRepository: InventoryRepository
+    private val inventoryRepository: InventoryRepository,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ItemsUiState())
@@ -25,7 +28,22 @@ class ItemsViewModel(
             _uiState.update { it.copy(isLoading = true, error = null) }
             
             try {
-                val items = inventoryRepository.getAllItems()
+                val currentUser = authRepository.getCurrentUser()
+                Log.d("ItemsViewModel", "Current user: ${currentUser?.uid ?: "null"}")
+                
+                if (currentUser == null) {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = "Silakan login terlebih dahulu"
+                        )
+                    }
+                    return@launch
+                }
+                
+                val items = inventoryRepository.getAllItems(currentUser.uid)
+                Log.d("ItemsViewModel", "Loaded ${items.size} items")
+                
                 val categories = items.map { it.kategori }.distinct()
                 
                 _uiState.update { 
@@ -37,6 +55,7 @@ class ItemsViewModel(
                     )
                 }
             } catch (e: Exception) {
+                Log.e("ItemsViewModel", "Error loading items: ${e.message}", e)
                 _uiState.update { 
                     it.copy(
                         isLoading = false,
@@ -78,6 +97,30 @@ class ItemsViewModel(
     }
     
     fun refresh() {
-        loadItems()
+        viewModelScope.launch {
+            _uiState.update { it.copy(isRefreshing = true) }
+            
+            try {
+                val currentUser = authRepository.getCurrentUser()
+                if (currentUser != null) {
+                    val items = inventoryRepository.getAllItems(currentUser.uid)
+                    val categories = items.map { it.kategori }.distinct()
+                    
+                    _uiState.update { state ->
+                        val filtered = filterItems(items, state.searchQuery, state.selectedCategory)
+                        state.copy(
+                            isRefreshing = false,
+                            items = items,
+                            filteredItems = filtered,
+                            categories = categories
+                        )
+                    }
+                } else {
+                    _uiState.update { it.copy(isRefreshing = false) }
+                }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isRefreshing = false) }
+            }
+        }
     }
 }

@@ -1,9 +1,12 @@
 package com.ilhamzale.memorabilia.ui.addEditItem
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ilhamzale.memorabilia.common.model.Category
 import com.ilhamzale.memorabilia.common.model.InventoryItem
+import com.ilhamzale.memorabilia.data.repository.AuthRepository
+import com.ilhamzale.memorabilia.data.repository.CloudinaryRepository
 import com.ilhamzale.memorabilia.data.repository.InventoryRepository
 import com.ilhamzale.memorabilia.ui.components.Categories
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,10 +17,11 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.UUID
 
 class AddEditItemViewModel(
-    private val inventoryRepository: InventoryRepository
+    private val inventoryRepository: InventoryRepository,
+    private val cloudinaryRepository: CloudinaryRepository,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddEditItemUiState())
@@ -46,7 +50,8 @@ class AddEditItemViewModel(
                             tanggalBeliFormatted = dateFormatter.format(Date(item.tanggalBeli)),
                             lokasiSimpan = item.lokasiSimpan,
                             kondisi = item.kondisi,
-                            deskripsi = item.deskripsi ?: ""
+                            deskripsi = item.deskripsi ?: "",
+                            existingImageUrl = item.imageUrl
                         )
                     }
                 } else {
@@ -136,8 +141,39 @@ class AddEditItemViewModel(
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
             try {
+                // Get current user
+                val currentUser = authRepository.getCurrentUser()
+                if (currentUser == null) {
+                    _uiState.update {
+                        it.copy(isLoading = false, errorMessage = "Silakan login terlebih dahulu")
+                    }
+                    return@launch
+                }
+
+                // Upload image to Cloudinary if new image selected
+                var imageUrl = currentState.existingImageUrl
+                if (currentState.imageUri != null) {
+                    _uiState.update { it.copy(uploadProgress = "Mengupload gambar...") }
+                    val uploadResult = cloudinaryRepository.uploadImage(Uri.parse(currentState.imageUri))
+                    if (uploadResult.isSuccess) {
+                        imageUrl = uploadResult.getOrNull()
+                    } else {
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                uploadProgress = null,
+                                errorMessage = "Gagal mengupload gambar: ${uploadResult.exceptionOrNull()?.message}"
+                            )
+                        }
+                        return@launch
+                    }
+                }
+
+                _uiState.update { it.copy(uploadProgress = "Menyimpan data...") }
+
                 val item = InventoryItem(
-                    id = currentState.itemId ?: UUID.randomUUID().toString(),
+                    id = currentState.itemId ?: "",
+                    userId = currentUser.uid,
                     namaBarang = currentState.namaBarang,
                     kategori = currentState.selectedCategory?.name ?: "Lainnya",
                     hargaBeli = currentState.hargaBeli.toDoubleOrNull() ?: 0.0,
@@ -145,20 +181,31 @@ class AddEditItemViewModel(
                     lokasiSimpan = currentState.lokasiSimpan,
                     kondisi = currentState.kondisi,
                     deskripsi = currentState.deskripsi.ifBlank { null },
-                    imageUrl = currentState.imageUri
+                    imageUrl = imageUrl
                 )
 
-                if (currentState.isEditMode) {
+                val result = if (currentState.isEditMode) {
                     inventoryRepository.updateItem(item)
                 } else {
                     inventoryRepository.addItem(item)
                 }
-                
-                _uiState.update { it.copy(isLoading = false, isSaveSuccess = true) }
+
+                if (result.isSuccess) {
+                    _uiState.update { it.copy(isLoading = false, uploadProgress = null, isSaveSuccess = true) }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            uploadProgress = null,
+                            errorMessage = result.exceptionOrNull()?.message ?: "Gagal menyimpan data"
+                        )
+                    }
+                }
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
+                        uploadProgress = null,
                         errorMessage = e.message ?: "Gagal menyimpan data"
                     )
                 }

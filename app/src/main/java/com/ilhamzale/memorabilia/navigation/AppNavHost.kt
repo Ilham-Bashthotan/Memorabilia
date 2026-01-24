@@ -154,12 +154,21 @@ fun AppNavHost(
             }
             
             composable(AppDestination.Inventory.route) {
+                // Check if we need to refresh (coming back from add/edit/delete)
+                val shouldRefresh = navController.currentBackStackEntry
+                    ?.savedStateHandle
+                    ?.get<Boolean>("refresh") ?: false
+                
                 ItemsScreen(
                     onAddItem = {
                         navController.navigate(AppDestination.AddEditItem.createRoute())
                     },
                     onItemClick = { itemId ->
                         navController.navigate(AppDestination.ItemDetail.createRoute(itemId))
+                    },
+                    shouldRefresh = shouldRefresh,
+                    onRefreshHandled = {
+                        navController.currentBackStackEntry?.savedStateHandle?.set("refresh", false)
                     }
                 )
             }
@@ -196,7 +205,11 @@ fun AppNavHost(
                 val itemId = if (itemIdArg == "new") null else itemIdArg
                 AddEditItemScreen(
                     onBack = { navController.popBackStack() },
-                    onSaveSuccess = { },
+                    onSaveSuccess = { 
+                        // Set refresh flag before navigating back
+                        navController.previousBackStackEntry?.savedStateHandle?.set("refresh", true)
+                        navController.popBackStack()
+                    },
                     itemId = itemId
                 )
             }
@@ -214,6 +227,11 @@ fun AppNavHost(
                     onBack = { navController.popBackStack() },
                     onEdit = { id ->
                         navController.navigate(AppDestination.AddEditItem.createRoute(id))
+                    },
+                    onDeleteSuccess = {
+                        // Set refresh flag before navigating back
+                        navController.previousBackStackEntry?.savedStateHandle?.set("refresh", true)
+                        navController.popBackStack()
                     },
                     itemId = itemId
                 )

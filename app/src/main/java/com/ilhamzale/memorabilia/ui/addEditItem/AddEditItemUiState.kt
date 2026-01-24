@@ -14,9 +14,11 @@ data class AddEditItemUiState(
     val kondisi: String = "Baik",
     val deskripsi: String = "",
     val imageUri: String? = null,
+    val existingImageUrl: String? = null,
     val showDatePicker: Boolean = false,
     val isLoading: Boolean = false,
     val isSaveSuccess: Boolean = false,
+    val uploadProgress: String? = null,
     val errorMessage: String? = null
 ) {
     val isFormValid: Boolean
@@ -26,4 +28,8 @@ data class AddEditItemUiState(
 
     val screenTitle: String
         get() = if (isEditMode) "Edit Barang" else "Tambah Barang"
+    
+    // Get image to display (new selection or existing)
+    val displayImageUrl: String?
+        get() = imageUri ?: existingImageUrl
 }

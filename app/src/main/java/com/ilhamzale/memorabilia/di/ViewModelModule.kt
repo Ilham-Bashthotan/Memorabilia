@@ -17,9 +17,9 @@ val viewModelModule = module {
     viewModel { LoginViewModel(get()) }
     viewModel { RegisterViewModel(get()) }
     viewModel { HomeViewModel(get(), get()) }
-    viewModel { ItemsViewModel(get()) }
+    viewModel { ItemsViewModel(get(), get()) }
     viewModel { ProfileViewModel(get(), get(), get()) }
-    viewModel { AddEditItemViewModel(get()) }
+    viewModel { AddEditItemViewModel(get(), get(), get()) }
     viewModel { ItemDetailViewModel(get()) }
     viewModel { EditProfileViewModel(get(), get()) }
 }

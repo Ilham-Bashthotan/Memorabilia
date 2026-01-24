@@ -78,9 +78,8 @@ fun AddEditItemScreen(
     // Handle save success
     LaunchedEffect(uiState.isSaveSuccess) {
         if (uiState.isSaveSuccess) {
-            onSaveSuccess()
             viewModel.resetSaveState()
-            onBack()
+            onSaveSuccess()
         }
     }
 
@@ -149,11 +148,21 @@ fun AddEditItemScreen(
             
             // Photo Section
             ImagePickerBox(
-                imageUri = uiState.imageUri,
+                imageUri = uiState.displayImageUrl,
                 onImageSelected = { viewModel.onImageSelect(it) },
                 placeholderText = "Upload Foto",
                 changeButtonText = "Ubah Foto"
             )
+
+            // Upload Progress
+            uiState.uploadProgress?.let { progress ->
+                Text(
+                    text = progress,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(vertical = 4.dp)
+                )
+            }
 
             OutlinedTextField(
                 value = uiState.namaBarang,
