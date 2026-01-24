@@ -1,6 +1,5 @@
 package com.ilhamzale.memorabilia.data.repository
 
-import android.content.Context
 import android.net.Uri
 import com.cloudinary.android.MediaManager
 import com.cloudinary.android.callback.ErrorInfo
@@ -16,30 +15,13 @@ interface CloudinaryRepository {
 }
 
 class CloudinaryRepositoryImpl(
-    private val context: Context
+    private val mediaManager: MediaManager
 ) : CloudinaryRepository {
-
-    init {
-        initCloudinary()
-    }
-
-    private fun initCloudinary() {
-        try {
-            val config = mapOf(
-                "cloud_name" to BuildConfig.CLOUD_NAME,
-                "api_key" to BuildConfig.API_KEY,
-                "secure" to true
-            )
-            MediaManager.init(context, config)
-        } catch (e: IllegalStateException) {
-            // Already initialized
-        }
-    }
 
     override suspend fun uploadImage(imageUri: Uri): Result<String> {
         return suspendCancellableCoroutine { continuation ->
             try {
-                MediaManager.get().upload(imageUri)
+                mediaManager.upload(imageUri)
                     .unsigned(BuildConfig.UPLOAD_PRESET)
                     .option("folder", "memorabilia")
                     .callback(object : UploadCallback {

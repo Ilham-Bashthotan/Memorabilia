@@ -29,10 +29,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ilhamzale.memorabilia.R
-import com.ilhamzale.memorabilia.ui.theme.MemorabiliaTheme
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -144,87 +142,6 @@ fun SplashScreen(
         // Main content
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             // Logo with soft background
-            Box(
-                modifier = Modifier
-                    .size(160.dp)
-                    .clip(RoundedCornerShape(32.dp))
-                    .background(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                primaryGreen.copy(alpha = if (isDarkTheme) 0.15f else 0.2f),
-                                accentGreen.copy(alpha = if (isDarkTheme) 0.08f else 0.15f)
-                            )
-                        )
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(id = logoRes),
-                    contentDescription = "Logo Aplikasi",
-                    modifier = Modifier.size(140.dp)
-                )
-            }
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            Text(
-                text = "Memorabilia",
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = textColor
-            )
-            
-            Text(
-                text = "Lemari Digital Anda",
-                style = MaterialTheme.typography.bodyLarge,
-                color = subtitleColor
-            )
-            
-            Spacer(modifier = Modifier.height(48.dp))
-            
-            CircularProgressIndicator(
-                color = progressColor,
-                strokeWidth = 3.dp,
-                modifier = Modifier.size(36.dp)
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true, name = "Light Theme")
-@Composable
-fun PreviewSplashScreen() {
-    MemorabiliaTheme(darkTheme = false) {
-        SplashScreenContent(isDarkTheme = false)
-    }
-}
-
-@Preview(showBackground = true, name = "Dark Theme")
-@Composable
-fun PreviewSplashScreenDark() {
-    MemorabiliaTheme(darkTheme = true) {
-        SplashScreenContent(isDarkTheme = true)
-    }
-}
-
-@Composable
-private fun SplashScreenContent(isDarkTheme: Boolean) {
-    val logoRes = if (isDarkTheme) R.drawable.logo_outline else R.drawable.logo
-    val backgroundColor = if (isDarkTheme) Color(0xFF0D0D0D) else Color(0xFFFAFAFA)
-    val primaryGreen = Color(0xFF4CAF50)
-    val secondaryGreen = Color(0xFF81C784)
-    val accentGreen = if (isDarkTheme) Color(0xFF2E7D32) else Color(0xFFA5D6A7)
-    val textColor = if (isDarkTheme) Color.White else Color(0xFF1C1B1F)
-    val subtitleColor = if (isDarkTheme) Color.White.copy(alpha = 0.7f) else Color(0xFF49454F)
-    val progressColor = if (isDarkTheme) secondaryGreen else primaryGreen
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(backgroundColor),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 modifier = Modifier
                     .size(160.dp)
