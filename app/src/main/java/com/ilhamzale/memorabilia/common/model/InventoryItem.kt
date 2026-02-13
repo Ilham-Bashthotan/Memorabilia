@@ -4,7 +4,7 @@ data class InventoryItem(
     val id: String = "",
     val userId: String = "",
     val namaBarang: String = "",
-    val kategori: String = "Lainnya",
+    val idKategori: String = "cat_8",
     val hargaBeli: Double = 0.0,
     val tanggalBeli: Long = System.currentTimeMillis(),
     val lokasiSimpan: String = "",

@@ -1,6 +1,6 @@
 package com.ilhamzale.memorabilia.ui.addEditItem
 
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ilhamzale.memorabilia.common.model.Category
@@ -27,7 +27,13 @@ class AddEditItemViewModel(
     private val _uiState = MutableStateFlow(AddEditItemUiState())
     val uiState: StateFlow<AddEditItemUiState> = _uiState.asStateFlow()
 
-    private val dateFormatter = SimpleDateFormat("dd/MM/yyyy", Locale("id", "ID"))
+    private val dateFormatter = SimpleDateFormat(
+        "dd/MM/yyyy",
+        Locale.Builder()
+            .setLanguage("id")
+            .setRegion("ID")
+            .build()
+    )
 
     fun loadItem(itemId: String?) {
         if (itemId == null || itemId == "new") return
@@ -44,7 +50,7 @@ class AddEditItemViewModel(
                             isEditMode = true,
                             itemId = itemId,
                             namaBarang = item.namaBarang,
-                            selectedCategory = Categories.all.find { cat -> cat.name == item.kategori },
+                            selectedCategory = Categories.getById(item.idKategori),
                             hargaBeli = item.hargaBeli.toLong().toString(),
                             tanggalBeli = item.tanggalBeli,
                             tanggalBeliFormatted = dateFormatter.format(Date(item.tanggalBeli)),
@@ -120,7 +126,11 @@ class AddEditItemViewModel(
     }
 
     fun onImageSelect(uri: String?) {
-        _uiState.update { it.copy(imageUri = uri, errorMessage = null) }
+        if (uri == null) {
+            _uiState.update { it.copy(imageUri = null, isImageRemoved = true, errorMessage = null) }
+        } else {
+            _uiState.update { it.copy(imageUri = uri, isImageRemoved = false, errorMessage = null) }
+        }
     }
 
     fun saveItem() {
@@ -151,10 +161,10 @@ class AddEditItemViewModel(
                 }
 
                 // Upload image to Cloudinary if new image selected
-                var imageUrl = currentState.existingImageUrl
+                var imageUrl = if (currentState.isImageRemoved) null else currentState.existingImageUrl
                 if (currentState.imageUri != null) {
                     _uiState.update { it.copy(uploadProgress = "Mengupload gambar...") }
-                    val uploadResult = cloudinaryRepository.uploadImage(Uri.parse(currentState.imageUri))
+                    val uploadResult = cloudinaryRepository.uploadImage(currentState.imageUri.toUri())
                     if (uploadResult.isSuccess) {
                         imageUrl = uploadResult.getOrNull()
                     } else {
@@ -175,7 +185,7 @@ class AddEditItemViewModel(
                     id = currentState.itemId ?: "",
                     userId = currentUser.uid,
                     namaBarang = currentState.namaBarang,
-                    kategori = currentState.selectedCategory?.name ?: "Lainnya",
+                    idKategori = currentState.selectedCategory?.id ?: "cat_8",
                     hargaBeli = currentState.hargaBeli.toDoubleOrNull() ?: 0.0,
                     tanggalBeli = currentState.tanggalBeli,
                     lokasiSimpan = currentState.lokasiSimpan,

@@ -153,9 +153,11 @@ fun ItemDetailScreen(
             }
             uiState.item != null -> {
                 val item = uiState.item!!
-                val dateFormatter = SimpleDateFormat("dd MMM yyyy", Locale("id", "ID"))
-                val currencyFormatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
-                
+                val localeID = Locale.forLanguageTag("id-ID")
+
+                val dateFormatter = SimpleDateFormat("dd MMM yyyy", localeID)
+                val currencyFormatter = NumberFormat.getCurrencyInstance(localeID)
+
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -190,7 +192,7 @@ fun ItemDetailScreen(
                         )
                         
                         // Category chip
-                        val category = Categories.all.find { it.name == item.kategori } ?: Categories.Lainnya
+                        val category = Categories.getById(item.idKategori)
                         CategoryChip(
                             category = category,
                             isSelected = false
@@ -260,7 +262,7 @@ fun ItemDetailScreen(
                             Text("Edit Barang")
                         }
 
-                        // Tombol Hapus (Outlined Error)
+                        // Tombol Hapus
                         OutlinedButton(
                             onClick = { viewModel.showDeleteDialog() },
                             modifier = Modifier.fillMaxWidth(),

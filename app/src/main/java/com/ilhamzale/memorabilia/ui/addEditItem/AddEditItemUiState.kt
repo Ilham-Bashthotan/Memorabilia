@@ -15,6 +15,7 @@ data class AddEditItemUiState(
     val deskripsi: String = "",
     val imageUri: String? = null,
     val existingImageUrl: String? = null,
+    val isImageRemoved: Boolean = false,
     val showDatePicker: Boolean = false,
     val isLoading: Boolean = false,
     val isSaveSuccess: Boolean = false,
@@ -31,5 +32,5 @@ data class AddEditItemUiState(
     
     // Get image to display (new selection or existing)
     val displayImageUrl: String?
-        get() = imageUri ?: existingImageUrl
+        get() = imageUri ?: if (isImageRemoved) null else existingImageUrl
 }

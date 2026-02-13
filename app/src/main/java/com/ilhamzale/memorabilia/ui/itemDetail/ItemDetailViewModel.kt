@@ -2,7 +2,6 @@ package com.ilhamzale.memorabilia.ui.itemDetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ilhamzale.memorabilia.common.model.InventoryItem
 import com.ilhamzale.memorabilia.data.repository.InventoryRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

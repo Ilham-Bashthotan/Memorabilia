@@ -44,13 +44,14 @@ class ItemsViewModel(
                 val items = inventoryRepository.getAllItems(currentUser.uid)
                 Log.d("ItemsViewModel", "Loaded ${items.size} items")
                 
-                val categories = items.map { it.kategori }.distinct()
+                val categories = items.map { it.idKategori }.distinct()
                 
-                _uiState.update { 
-                    it.copy(
+                _uiState.update { state ->
+                    val filtered = filterItems(items, state.searchQuery, state.selectedCategory)
+                    state.copy(
                         isLoading = false,
                         items = items,
-                        filteredItems = items,
+                        filteredItems = filtered,
                         categories = categories
                     )
                 }
@@ -90,7 +91,7 @@ class ItemsViewModel(
                 item.namaBarang.contains(query, ignoreCase = true) ||
                 item.lokasiSimpan.contains(query, ignoreCase = true)
             
-            val matchesCategory = category == null || item.kategori == category
+            val matchesCategory = category == null || item.idKategori == category
             
             matchesQuery && matchesCategory
         }
@@ -98,17 +99,18 @@ class ItemsViewModel(
     
     fun refresh() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isRefreshing = true) }
+            _uiState.update { it.copy(isLoading = true, isRefreshing = true) }
             
             try {
                 val currentUser = authRepository.getCurrentUser()
                 if (currentUser != null) {
                     val items = inventoryRepository.getAllItems(currentUser.uid)
-                    val categories = items.map { it.kategori }.distinct()
+                    val categories = items.map { it.idKategori }.distinct()
                     
                     _uiState.update { state ->
                         val filtered = filterItems(items, state.searchQuery, state.selectedCategory)
                         state.copy(
+                            isLoading = false,
                             isRefreshing = false,
                             items = items,
                             filteredItems = filtered,
@@ -116,10 +118,16 @@ class ItemsViewModel(
                         )
                     }
                 } else {
-                    _uiState.update { it.copy(isRefreshing = false) }
+                    _uiState.update { it.copy(isLoading = false, isRefreshing = false) }
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(isRefreshing = false) }
+                _uiState.update { 
+                    it.copy(
+                        isLoading = false,
+                        isRefreshing = false,
+                        error = e.message ?: "Terjadi kesalahan saat refresh"
+                    ) 
+                }
             }
         }
     }

@@ -24,19 +24,33 @@ class EditProfileViewModel(
 
     private fun loadUserData() {
         viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
                 val currentUser = authRepository.getCurrentUser()
                 if (currentUser != null) {
                     _uiState.update {
                         it.copy(
+                            isLoading = false,
                             userName = currentUser.displayName,
                             email = currentUser.email,
                             photoUri = currentUser.photoUrl
                         )
                     }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = "Gagal memuat data profil"
+                        )
+                    }
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(errorMessage = "Gagal memuat data profil") }
+                _uiState.update { 
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = e.message ?: "Gagal memuat data profil"
+                    ) 
+                }
             }
         }
     }
@@ -49,14 +63,6 @@ class EditProfileViewModel(
 
     fun onPhotoUriChange(uri: String?) {
         _uiState.update { it.copy(photoUri = uri, errorMessage = null) }
-    }
-
-    fun showImagePicker() {
-        _uiState.update { it.copy(showImagePicker = true) }
-    }
-
-    fun hideImagePicker() {
-        _uiState.update { it.copy(showImagePicker = false) }
     }
 
     fun saveProfile() {

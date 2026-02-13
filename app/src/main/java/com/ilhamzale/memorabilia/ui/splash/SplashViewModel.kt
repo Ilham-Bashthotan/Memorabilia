@@ -22,13 +22,17 @@ class SplashViewModel(
 
     private fun checkAuthState() {
         viewModelScope.launch {
-            delay(2000) // Splash delay
-            
-            val isLoggedIn = authRepository.isLoggedIn()
-            _uiState.value = if (isLoggedIn) {
-                SplashUiState.NavigateToHome
-            } else {
-                SplashUiState.NavigateToLogin
+            try {
+                delay(2000) // Splash delay
+                
+                val isLoggedIn = authRepository.isLoggedIn()
+                _uiState.value = if (isLoggedIn) {
+                    SplashUiState.NavigateToHome
+                } else {
+                    SplashUiState.NavigateToLogin
+                }
+            } catch (_: Exception) {
+                _uiState.value = SplashUiState.NavigateToLogin
             }
         }
     }

@@ -86,13 +86,10 @@ class AuthRepositoryImpl(
         val firebaseUser = firebaseAuth.currentUser ?: return false
         
         return try {
-            // Reload user data from Firebase server to check if account still exists
             firebaseUser.reload().await()
             
-            // After reload, check if user is still valid
             firebaseAuth.currentUser != null
         } catch (e: Exception) {
-            // If reload fails (user deleted, disabled, or token revoked), sign out locally
             firebaseAuth.signOut()
             false
         }

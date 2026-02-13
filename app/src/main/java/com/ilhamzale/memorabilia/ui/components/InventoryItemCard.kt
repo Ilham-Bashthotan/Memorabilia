@@ -32,8 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.ilhamzale.memorabilia.common.model.InventoryItem
-import java.text.NumberFormat
-import java.util.Locale
+import com.ilhamzale.memorabilia.common.utils.formatPrice
 
 @Composable
 fun InventoryItemCard(
@@ -99,7 +98,7 @@ fun InventoryItemCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 
-                CategoryChipSmall(category = Categories.getByName(item.kategori))
+                CategoryChipSmall(category = Categories.getById(item.idKategori))
                 
                 Spacer(modifier = Modifier.height(2.dp))
                 
@@ -135,9 +134,4 @@ fun InventoryItemCard(
             }
         }
     }
-}
-
-private fun formatPrice(price: Double): String {
-    val format = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
-    return format.format(price)
 }

@@ -27,9 +27,11 @@ class ProfileViewModel(
     
     private fun observeDarkMode() {
         viewModelScope.launch {
-            themePreferences.isDarkMode.collect { isDark ->
-                _uiState.update { it.copy(isDarkMode = isDark) }
-            }
+            try {
+                themePreferences.isDarkMode.collect { isDark ->
+                    _uiState.update { it.copy(isDarkMode = isDark) }
+                }
+            } catch (_: Exception) {}
         }
     }
 
@@ -68,9 +70,5 @@ class ProfileViewModel(
             authRepository.logout()
             _uiState.update { it.copy(isLoggedOut = true) }
         }
-    }
-    
-    fun refresh() {
-        loadUserProfile()
     }
 }

@@ -132,19 +132,9 @@ private fun DrawScope.drawPieChart(
 /**
  * Build color map for categories
  */
-private fun buildCategoryColorMap(categoryNames: List<String>): Map<String, Color> {
-    return categoryNames.associateWith { name ->
-        when (name) {
-            "Elektronik" -> Color(0xFF4CAF50)
-            "Pakaian" -> Color(0xFF2196F3)
-            "Furniture" -> Color(0xFFFFC107)
-            "Kendaraan" -> Color(0xFFFF5722)
-            "Buku" -> Color(0xFF9C27B0)
-            "Koleksi" -> Color(0xFF00BCD4)
-            "Olahraga" -> Color(0xFF8BC34A)
-            "Aksesoris" -> Color(0xFFE91E63)
-            else -> Color(0xFF9E9E9E) // Lainnya
-        }
+private fun buildCategoryColorMap(categoryIds: List<String>): Map<String, Color> {
+    return categoryIds.associateWith { id ->
+        Categories.getById(id).color
     }
 }
 
@@ -170,9 +160,10 @@ private fun PieChartLegend(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            data.toList().forEach { (category, count) ->
+            data.toList().forEach { (categoryId, count) ->
                 val percentage = ((count.toFloat() / total) * 100).toInt()
-                val color = categoryColorMap[category] ?: Color.Gray
+                val color = categoryColorMap[categoryId] ?: Color.Gray
+                val categoryName = Categories.getById(categoryId).name
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -186,7 +177,7 @@ private fun PieChartLegend(
                             .background(color)
                     )
                     Text(
-                        text = category,
+                        text = categoryName,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)

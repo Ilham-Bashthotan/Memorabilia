@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -21,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -42,7 +44,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -53,6 +54,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun EditProfileScreen(
     onBackClick: () -> Unit,
+    onSaveSuccess: () -> Unit = onBackClick,
     viewModel: EditProfileViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -69,8 +71,8 @@ fun EditProfileScreen(
     // Handle save success
     LaunchedEffect(uiState.isSaveSuccess) {
         if (uiState.isSaveSuccess) {
-            onBackClick()
             viewModel.resetSaveState()
+            onSaveSuccess()
         }
     }
 
@@ -111,45 +113,53 @@ fun EditProfileScreen(
         ) {
             // Avatar Preview with Camera Icon
             Box(
-                modifier = Modifier
-                    .size(120.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .clickable { imagePickerLauncher.launch("image/*") },
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.padding(top = 8.dp, end = 8.dp)
             ) {
+                // Lingkaran Foto
+                Box(
+                    modifier = Modifier
+                        .size(120.dp)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
+                        .clickable { imagePickerLauncher.launch("image/*") },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (uiState.photoUri != null) {
+                        AsyncImage(
+                            model = uiState.photoUri,
+                            contentDescription = "Profile Photo",
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Icon(
+                            Icons.Default.CameraAlt,
+                            contentDescription = "Add Photo",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(48.dp)
+                        )
+                    }
+                }
+
+                // Tombol Delete (X) - Diposisikan relatif terhadap Box utama
                 if (uiState.photoUri != null) {
-                    AsyncImage(
-                        model = uiState.photoUri,
-                        contentDescription = "Profile Photo",
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(CircleShape),
-                        contentScale = ContentScale.Crop
-                    )
-                    // Camera icon overlay
                     Box(
                         modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.8f))
-                            .align(Alignment.BottomEnd),
+                            .size(28.dp)
+                            .align(Alignment.TopEnd)
+                            .background(MaterialTheme.colorScheme.surface, CircleShape)
+                            .clickable { viewModel.onPhotoUriChange(null) },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            Icons.Default.CameraAlt,
-                            contentDescription = "Change Photo",
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(20.dp)
+                            Icons.Default.Close,
+                            contentDescription = "Hapus Foto",
+                            tint = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.size(14.dp)
                         )
                     }
-                } else {
-                    Icon(
-                        Icons.Default.CameraAlt,
-                        contentDescription = "Add Photo",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(48.dp)
-                    )
                 }
             }
 

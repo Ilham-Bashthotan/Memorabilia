@@ -37,7 +37,6 @@ fun AppNavHost(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     
-    // Tentukan apakah navbar ditampilkan (tidak di auth screens dan detail screens)
     val currentRoute = currentDestination?.route
     
     // Daftar route yang tidak menampilkan bottom bar
@@ -60,10 +59,10 @@ fun AppNavHost(
                     containerColor = MaterialTheme.colorScheme.surface
                 ) {
                     AppDestination.bottomNavItems.forEach { destination ->
-                        val selected = currentDestination?.hierarchy?.any { 
-                            it.route == destination.route 
-                        } == true
-                        
+                        val selected = currentDestination.hierarchy.any {
+                            it.route == destination.route
+                        }
+
                         NavigationBarItem(
                             selected = selected,
                             onClick = {
@@ -154,21 +153,16 @@ fun AppNavHost(
             }
             
             composable(AppDestination.Inventory.route) {
-                // Check if we need to refresh (coming back from add/edit/delete)
-                val shouldRefresh = navController.currentBackStackEntry
-                    ?.savedStateHandle
-                    ?.get<Boolean>("refresh") ?: false
-                
                 ItemsScreen(
                     onAddItem = {
-                        navController.navigate(AppDestination.AddEditItem.createRoute())
+                        navController.navigate(AppDestination.AddEditItem.createRoute()) {
+                            launchSingleTop = true
+                        }
                     },
                     onItemClick = { itemId ->
-                        navController.navigate(AppDestination.ItemDetail.createRoute(itemId))
-                    },
-                    shouldRefresh = shouldRefresh,
-                    onRefreshHandled = {
-                        navController.currentBackStackEntry?.savedStateHandle?.set("refresh", false)
+                        navController.navigate(AppDestination.ItemDetail.createRoute(itemId)) {
+                            launchSingleTop = true
+                        }
                     }
                 )
             }
@@ -181,14 +175,17 @@ fun AppNavHost(
                         }
                     },
                     onEditProfile = {
-                        navController.navigate(AppDestination.EditProfile.route)
+                        navController.navigate(AppDestination.EditProfile.route) {
+                            launchSingleTop = true
+                        }
                     }
                 )
             }
             
             composable(AppDestination.EditProfile.route) {
                 EditProfileScreen(
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
+                    onSaveSuccess = { navController.popBackStack() }
                 )
             }
             
@@ -206,9 +203,12 @@ fun AppNavHost(
                 AddEditItemScreen(
                     onBack = { navController.popBackStack() },
                     onSaveSuccess = { 
-                        // Set refresh flag before navigating back
-                        navController.previousBackStackEntry?.savedStateHandle?.set("refresh", true)
-                        navController.popBackStack()
+                        // If editing from ItemDetail, pop back to Inventory
+                        if (itemId != null) {
+                            navController.popBackStack(AppDestination.Inventory.route, inclusive = false)
+                        } else {
+                            navController.popBackStack()
+                        }
                     },
                     itemId = itemId
                 )
@@ -226,12 +226,12 @@ fun AppNavHost(
                 ItemDetailScreen(
                     onBack = { navController.popBackStack() },
                     onEdit = { id ->
-                        navController.navigate(AppDestination.AddEditItem.createRoute(id))
+                        navController.navigate(AppDestination.AddEditItem.createRoute(id)) {
+                            launchSingleTop = true
+                        }
                     },
                     onDeleteSuccess = {
-                        // Set refresh flag before navigating back
-                        navController.previousBackStackEntry?.savedStateHandle?.set("refresh", true)
-                        navController.popBackStack()
+                        navController.popBackStack(AppDestination.Inventory.route, inclusive = false)
                     },
                     itemId = itemId
                 )

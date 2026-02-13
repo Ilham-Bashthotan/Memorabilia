@@ -45,9 +45,9 @@ class HomeViewModel(
                 
                 // Calculate stats
                 val totalValue = items.sumOf { it.hargaBeli }
-                val categoryStats = items.groupBy { it.kategori }
+                val categoryStats = items.groupBy { it.idKategori }
                     .mapValues { it.value.size }
-                val recentItems = items.sortedByDescending { it.createdAt }.take(5)
+                val recentItems = items.sortedByDescending { it.hargaBeli }.take(10)
                 
                 _uiState.update { 
                     it.copy(
@@ -81,9 +81,9 @@ class HomeViewModel(
                 if (user != null) {
                     val items = inventoryRepository.getAllItems(user.uid)
                     val totalValue = items.sumOf { it.hargaBeli }
-                    val categoryStats = items.groupBy { it.kategori }
+                    val categoryStats = items.groupBy { it.idKategori }
                         .mapValues { it.value.size }
-                    val recentItems = items.sortedByDescending { it.createdAt }.take(5)
+                    val recentItems = items.sortedByDescending { it.hargaBeli }.take(10)
                     
                     _uiState.update { 
                         it.copy(
@@ -99,7 +99,12 @@ class HomeViewModel(
                     _uiState.update { it.copy(isRefreshing = false) }
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(isRefreshing = false) }
+                _uiState.update { 
+                    it.copy(
+                        isRefreshing = false,
+                        error = e.message ?: "Terjadi kesalahan saat refresh"
+                    ) 
+                }
             }
         }
     }

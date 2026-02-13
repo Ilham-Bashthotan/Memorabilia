@@ -29,10 +29,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.ilhamzale.memorabilia.ui.components.PieChart
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ilhamzale.memorabilia.common.utils.formatCurrency
+import com.ilhamzale.memorabilia.ui.components.PieChart
 import com.ilhamzale.memorabilia.ui.components.StatCard
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -42,6 +42,11 @@ fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    // Reload data setiap kali screen masuk komposisi (termasuk tab switch)
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        viewModel.loadHomeData()
+    }
     
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -141,7 +146,7 @@ fun HomeScreen(
 
                 // Top Items Section
                 Text(
-                    "Barang Termahal",
+                    "10 Barang Termahal",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onBackground
@@ -156,8 +161,6 @@ fun HomeScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         val topItems = uiState.recentItems
-                            .sortedByDescending { it.hargaBeli }
-                            .take(3)
                         
                         if (topItems.isEmpty()) {
                             Text(
