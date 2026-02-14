@@ -263,6 +263,15 @@ fun EditProfileScreen(
                 }
             }
 
+            // Upload progress text
+            if (uiState.uploadProgress != null) {
+                Text(
+                    text = uiState.uploadProgress!!,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
             Spacer(modifier = Modifier.height(8.dp))
 
             // Cancel Button
