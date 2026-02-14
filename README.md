@@ -209,11 +209,11 @@ Hasil kompilasi aplikasi dalam bentuk APK dapat diunduh melalui link berikut:
 
 > **[Download Memorabilia APK](app/release/app-release.apk)**
 
-Atau dapat ditemukan di folder `apk/` pada root project ini.
+Atau dapat ditemukan di folder `app/release/` pada root project ini.
 
 | File | Keterangan |
 | - | - |
-| `apk/memorabilia-release.apk` | APK release siap install |
+| `app/release/app-release.apk` | APK release siap install |
 
 ### Cara Install APK
 
