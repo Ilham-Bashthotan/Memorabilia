@@ -37,7 +37,10 @@ class ProfileViewModel(
 
     fun loadUserProfile() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null) }
+            val isInitialLoad = _uiState.value.user == null
+            if (isInitialLoad) {
+                _uiState.update { it.copy(isLoading = true, error = null) }
+            }
             
             try {
                 val user = userRepository.getCurrentUser()

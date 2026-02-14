@@ -21,5 +21,5 @@ val viewModelModule = module {
     viewModel { ProfileViewModel(get(), get(), get()) }
     viewModel { AddEditItemViewModel(get(), get(), get()) }
     viewModel { ItemDetailViewModel(get()) }
-    viewModel { EditProfileViewModel(get(), get()) }
+    viewModel { EditProfileViewModel(get(), get(), get()) }
 }

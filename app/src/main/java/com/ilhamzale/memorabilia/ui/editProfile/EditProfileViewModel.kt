@@ -1,8 +1,10 @@
 package com.ilhamzale.memorabilia.ui.editProfile
 
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ilhamzale.memorabilia.data.repository.AuthRepository
+import com.ilhamzale.memorabilia.data.repository.CloudinaryRepository
 import com.ilhamzale.memorabilia.data.repository.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,7 +14,8 @@ import kotlinx.coroutines.launch
 
 class EditProfileViewModel(
     private val authRepository: AuthRepository,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val cloudinaryRepository: CloudinaryRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EditProfileUiState())
@@ -33,7 +36,8 @@ class EditProfileViewModel(
                             isLoading = false,
                             userName = currentUser.displayName,
                             email = currentUser.email,
-                            photoUri = currentUser.photoUrl
+                            photoUri = currentUser.photoUrl,
+                            originalPhotoUrl = currentUser.photoUrl
                         )
                     }
                 } else {
@@ -74,14 +78,35 @@ class EditProfileViewModel(
         }
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, uploadProgress = null) }
 
             try {
                 val currentUser = authRepository.getCurrentUser()
                 if (currentUser != null) {
+                    // Upload new local image to Cloudinary if needed
+                    var finalPhotoUrl = currentState.photoUri
+                    if (currentState.isNewLocalImage) {
+                        _uiState.update { it.copy(uploadProgress = "Mengupload foto...") }
+                        val uploadResult = cloudinaryRepository.uploadImage(currentState.photoUri!!.toUri())
+                        if (uploadResult.isSuccess) {
+                            finalPhotoUrl = uploadResult.getOrNull()
+                        } else {
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    uploadProgress = null,
+                                    errorMessage = "Gagal mengupload foto: ${uploadResult.exceptionOrNull()?.message}"
+                                )
+                            }
+                            return@launch
+                        }
+                    }
+
+                    _uiState.update { it.copy(uploadProgress = "Menyimpan profil...") }
+
                     val updatedUser = currentUser.copy(
                         displayName = currentState.userName,
-                        photoUrl = currentState.photoUri
+                        photoUrl = finalPhotoUrl
                     )
                     
                     val result = userRepository.updateUserProfile(updatedUser)
@@ -91,13 +116,15 @@ class EditProfileViewModel(
                             it.copy(
                                 isLoading = false, 
                                 isSaveSuccess = true,
-                                errorMessage = null
+                                errorMessage = null,
+                                uploadProgress = null
                             ) 
                         }
                     } else {
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
+                                uploadProgress = null,
                                 errorMessage = result.exceptionOrNull()?.message ?: "Gagal menyimpan profil"
                             )
                         }
@@ -107,6 +134,7 @@ class EditProfileViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
+                        uploadProgress = null,
                         errorMessage = e.message ?: "Terjadi kesalahan"
                     )
                 }
