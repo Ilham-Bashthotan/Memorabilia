@@ -111,7 +111,7 @@ Aplikasi ini dibuat dengan tujuan:
 
 ### Prasyarat
 
-- **Android Studio** Ladybug (2024.2.1) atau versi terbaru
+- **Android Studio** Panda 1 | 2025.3.1
 - **JDK 17** atau lebih baru
 - **Android SDK** dengan minimum API level 29
 - Akun **Firebase** (untuk konfigurasi backend)
