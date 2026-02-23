@@ -226,6 +226,14 @@ Atau dapat ditemukan di folder `app/release/` pada root project ini.
 
 ---
 
+## Video Penjelasan Aplikasi
+
+Untuk melihat demo dan penjelasan lengkap tentang cara penggunaan aplikasi Memorabilia, Anda dapat menonton video berikut:
+
+> **[Tonton Video Penjelasan](https://drive.google.com/file/d/1-WyX6b1XjBBRo9OcFXR3K81glFR400CA/view?usp=sharing)**
+
+---
+
 <p align="center">
   Dibuat dengan 🔥🔥🔥✍️ oleh <a href="https://github.com/Ilham-Bashthotan">Ilham Bashthotan</a>
 </p>
